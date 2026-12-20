@@ -44,9 +44,13 @@
 
   function fitCardToScreen() {
     const card = document.getElementById("card-container");
-    const scale = Math.min((window.innerWidth * 0.92) / card.offsetWidth, (window.innerHeight - 75) / card.offsetHeight);
+    const scale = Math.min(
+      (window.innerWidth * 0.90) / card.offsetWidth,
+      (window.innerHeight - 90) / card.offsetHeight
+    );
     card.style.transform = "scale(" + scale + ")";
   }
+
 
   // ==========================================
   // 2. HELPERS & COLOR-FIRST VISUAL SCORING
