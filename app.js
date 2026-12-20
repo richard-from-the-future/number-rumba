@@ -51,6 +51,7 @@
     card.style.transform = "scale(" + scale + ")";
   }
 
+// test git changes
 
   // ==========================================
   // 2. HELPERS & COLOR-FIRST VISUAL SCORING
