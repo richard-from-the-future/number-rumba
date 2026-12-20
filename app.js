@@ -43,15 +43,15 @@
   }
 
   function fitCardToScreen() {
+    const stage = document.getElementById("stage");
     const card = document.getElementById("card-container");
     const scale = Math.min(
-      (window.innerWidth * 0.90) / card.offsetWidth,
-      (window.innerHeight - 90) / card.offsetHeight
+      (stage.clientWidth * 0.92) / card.offsetWidth,
+      (stage.clientHeight * 0.94) / card.offsetHeight
     );
     card.style.transform = "scale(" + scale + ")";
   }
 
-// test git changes
 
   // ==========================================
   // 2. HELPERS & COLOR-FIRST VISUAL SCORING
@@ -301,6 +301,29 @@
     if (select.value === "reset") select.value = "easy";
     dealNextCard();
   }
+
+  const fsBtn = document.getElementById("fs-btn");
+  if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) {
+    fsBtn.style.display = "none";
+  } else {
+    fsBtn.addEventListener("click", function () {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    });
+  }
+
+  window.addEventListener("resize", fitCardToScreen);
+  window.addEventListener("fullscreenchange", fitCardToScreen);
+  dealNextCard();
+  fitCardToScreen();
+  }
+
 
   function dealNextCard() {
     if (currentIndex < deckHistory.length - 1) {

@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Number Rumba!</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <div class="controls">
+  <div class="controls" id="controls-bar">
     <select id="tier-select" title="Difficulty Tier">
       <option value="easy" selected>1. Easy (Drills &amp; Tidy)</option>
       <option value="medium">2. Medium (Structured)</option>
@@ -22,9 +24,12 @@
     <span class="move-badge" id="move-badge" title="Pattern &amp; shortest-path moves">Start</span>
   </div>
 
-  <div class="card" id="card-container" title="Tap card or press Space for next puzzle"></div>
+  <div class="stage" id="stage">
+    <div class="card" id="card-container" title="Tap card or press Space for next puzzle"></div>
+  </div>
 
-  <div class="hint">Tap card or press Spacebar for next puzzle</div>
+  <div class="hint" id="hint-bar">Tap card or press Spacebar for next puzzle</div>
+  <button class="fs-btn" id="fs-btn" title="Toggle Fullscreen">&#x26F6;</button>
 
   <script src="app.js"></script>
 </body>
