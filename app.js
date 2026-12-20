@@ -11,9 +11,6 @@
   const seenLayouts = new Set();
   let currentIndex = -1;
 
-  // ==========================================
-  // 1. RENDERING & SCALING
-  // ==========================================
   function buildPuzzleHTML(pegs, isFlipped) {
     let html = '<div class="puzzle' + (isFlipped ? ' flipped' : '') + '">';
     for (let p = 0; p < 3; p++) {
@@ -45,17 +42,14 @@
   function fitCardToScreen() {
     const stage = document.getElementById("stage");
     const card = document.getElementById("card-container");
+    if (!stage || !card || !card.offsetWidth || !card.offsetHeight) return;
     const scale = Math.min(
-      (stage.clientWidth * 0.92) / card.offsetWidth,
-      (stage.clientHeight * 0.94) / card.offsetHeight
+      (stage.clientWidth * 0.90) / card.offsetWidth,
+      (stage.clientHeight * 0.92) / card.offsetHeight
     );
     card.style.transform = "scale(" + scale + ")";
   }
 
-
-  // ==========================================
-  // 2. HELPERS & COLOR-FIRST VISUAL SCORING
-  // ==========================================
   function clonePegs(pegs) {
     return [pegs[0].slice(), pegs[1].slice(), pegs[2].slice()];
   }
@@ -82,34 +76,19 @@
     return result;
   }
 
-  // Color-dominant neatness score (numbers only score if all 3 in a row/col match)
   function colorNeatnessScore(pegs) {
     let score = 0;
     for (let p = 0; p < 3; p++) {
       const c0 = pegs[p][0][0], c1 = pegs[p][1][0], c2 = pegs[p][2][0];
-      if (c0 === c1 && c1 === c2) score += 5;       // Full color column
-      else if (c0 === c1 || c1 === c2) score += 2;  // Adjacent color pair on peg
+      if (c0 === c1 && c1 === c2) score += 5;
+      else if (c0 === c1 || c1 === c2) score += 2;
     }
     for (let r = 0; r < 3; r++) {
-      if (pegs[0][r][0] === pegs[1][r][0] && pegs[1][r][0] === pegs[2][r][0]) score += 4; // Full color row
+      if (pegs[0][r][0] === pegs[1][r][0] && pegs[1][r][0] === pegs[2][r][0]) score += 4;
     }
     return score;
   }
 
-  function fullVisualScore(pegs) {
-    let score = colorNeatnessScore(pegs);
-    for (let p = 0; p < 3; p++) {
-      if (pegs[p][0][1] === pegs[p][1][1] && pegs[p][1][1] === pegs[p][2][1]) score += 4; // All-same-number column
-    }
-    for (let r = 0; r < 3; r++) {
-      if (pegs[0][r][1] === pegs[1][r][1] && pegs[1][r][1] === pegs[2][r][1]) score += 4; // All-same-number row
-    }
-    return score;
-  }
-
-  // ==========================================
-  // 3. EXACT BIDIRECTIONAL BFS SOLVER
-  // ==========================================
   function encode4Pegs(pegs3) {
     return pegs3[0].join("") + "|" + pegs3[1].join("") + "|" + pegs3[2].join("") + "|";
   }
@@ -149,13 +128,9 @@
     return -1;
   }
 
-  // ==========================================
-  // 4. EASY TIER (Smart Tidy Top + Drills 1-3)
-  // ==========================================
   function genEasy(prev) {
     const currentColorScore = colorNeatnessScore(prev);
 
-    // Only trigger Tidy Top when colors are currently messy (score < 7), ~65% of the time
     if (currentColorScore < 7 && Math.random() < 0.65) {
       const topSix = [prev[0][1], prev[0][2], prev[1][1], prev[1][2], prev[2][1], prev[2][2]];
       const perms = shuffle(getPermutations(topSix));
@@ -170,7 +145,6 @@
         ];
         if (seenLayouts.has(encode4Pegs(cand))) continue;
         const neat = colorNeatnessScore(cand);
-        // Must noticeably improve color order over the current messy state
         if (neat <= bestScore) continue;
         const moves = exactMoves(prev, cand);
         if (moves >= 5 && moves <= 10) {
@@ -182,7 +156,6 @@
       if (best) return best;
     }
 
-    // Standard Drills (Patterns 1, 2, or 3)
     const choice = Math.floor(Math.random() * 3);
     const next = clonePegs(prev);
 
@@ -213,9 +186,6 @@
     }
   }
 
-  // ==========================================
-  // 5. MEDIUM TIER (Includes Uniform Number Goals)
-  // ==========================================
   function genMedium(prev) {
     const mode = Math.floor(Math.random() * 6);
     const next = clonePegs(prev);
@@ -257,26 +227,21 @@
       }
       return { pegs: next, label: "2-Col Walk" };
     } else {
-      // M6: Visually satisfying goals (Color columns/rows OR All-Same-Number rows/columns)
       const c = shuffle(COLORS), n = shuffle(NUMS);
       const style = Math.floor(Math.random() * 4);
       const pegs = [[], [], []];
       for (let p = 0; p < 3; p++) {
         for (let r = 0; r < 3; r++) {
-          if (style === 0) pegs[p].push(c[p] + n[r]);             // Color columns
-          else if (style === 1) pegs[p].push(c[r] + n[p]);        // Color rows
-          else if (style === 2) pegs[p].push(c[(p + r) % 3] + n[r]); // Uniform Number Rows (all 1s, 2s, 3s)
-          else pegs[p].push(c[(p + r) % 3] + n[p]);                  // Uniform Number Columns (all 1s, 2s, 3s)
+          if (style === 0) pegs[p].push(c[p] + n[r]);
+          else if (style === 1) pegs[p].push(c[r] + n[p]);
+          else if (style === 2) pegs[p].push(c[(p + r) % 3] + n[r]);
+          else pegs[p].push(c[(p + r) % 3] + n[p]);
         }
       }
-      const tag = style >= 2 ? "Num Pattern" : "Col Pattern";
-      return { pegs: pegs, label: tag };
+      return { pegs: pegs, label: style >= 2 ? "Num Pattern" : "Col Pattern" };
     }
   }
 
-  // ==========================================
-  // 6. CHAOTIC, RESET & DEAL CONTROLLER
-  // ==========================================
   function genChaotic() {
     const all = [];
     for (let c = 0; c < 3; c++) {
@@ -301,29 +266,6 @@
     if (select.value === "reset") select.value = "easy";
     dealNextCard();
   }
-
-  const fsBtn = document.getElementById("fs-btn");
-  if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) {
-    fsBtn.style.display = "none";
-  } else {
-    fsBtn.addEventListener("click", function () {
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        const el = document.documentElement;
-        if (el.requestFullscreen) el.requestFullscreen();
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      } else {
-        if (document.exitFullscreen) document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-      }
-    });
-  }
-
-  window.addEventListener("resize", fitCardToScreen);
-  window.addEventListener("fullscreenchange", fitCardToScreen);
-  dealNextCard();
-  fitCardToScreen();
-  }
-
 
   function dealNextCard() {
     if (currentIndex < deckHistory.length - 1) {
@@ -401,12 +343,31 @@
     if (currentIndex === deckHistory.length - 1) dealNextCard();
   });
 
+  const fsBtn = document.getElementById("fs-btn");
+  if (fsBtn) {
+    if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) {
+      fsBtn.style.display = "none";
+    } else {
+      fsBtn.addEventListener("click", function () {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) el.requestFullscreen();
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+      });
+    }
+  }
+
   window.addEventListener("keydown", function (e) {
     if (e.code === "Space" || e.code === "ArrowRight") { e.preventDefault(); dealNextCard(); }
     else if (e.code === "ArrowLeft") { e.preventDefault(); dealPrevCard(); }
   });
 
   window.addEventListener("resize", fitCardToScreen);
+  window.addEventListener("fullscreenchange", fitCardToScreen);
   dealNextCard();
   fitCardToScreen();
 })();
