@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Number Rumba!</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="controls">
+    <select id="tier-select" title="Difficulty Tier">
+      <option value="easy" selected>1. Easy (Drills &amp; Tidy)</option>
+      <option value="medium">2. Medium (Structured)</option>
+      <option value="chaotic">3. Chaotic (Full Random)</option>
+      <option value="custom">4. Custom Deck</option>
+      <option value="progressive">Auto-Climb (1 to 24)</option>
+      <option value="reset">&#8634; Reset to Start</option>
+    </select>
+    <button id="prev-btn" title="Previous Card">&#9664;</button>
+    <button id="next-btn" class="primary" title="Deal Next Card">Next &#9654;</button>
+    <span class="move-badge" id="move-badge" title="Pattern &amp; shortest-path moves">Start</span>
+  </div>
+
+  <div class="card" id="card-container" title="Tap card or press Space for next puzzle"></div>
+
+  <div class="hint">Tap card or press Spacebar for next puzzle</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
