@@ -156,7 +156,7 @@
         const moves = exactMoves(prev, cand);
         if (moves >= 5 && moves <= 10) {
           bestScore = neat;
-          best = { pegs: cand, label: "Tidy Up" };
+          best = { pegs: cand, label: "Tidy Top" };
           if (neat >= 12) break;
         }
       }
